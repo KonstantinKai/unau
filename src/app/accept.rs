@@ -328,6 +328,43 @@ mod tests {
     }
 
     #[test]
+    fn an_accepted_item_keeps_its_kind_and_text() {
+        let f = Fixture::new();
+        let mut s = reviewed(&f);
+        on_waiting_note(&mut s);
+        press(&mut s, "a");
+        assert!(s.review.items[0].accepted, "{:?}", s.message);
+        let before = s.review.items[0].clone();
+        let file = s.file.as_mut().unwrap();
+        file.cursor = file
+            .view
+            .rows
+            .iter()
+            .position(|r| *r == Row::Note(0))
+            .unwrap();
+        press(&mut s, "q");
+        assert!(
+            s.message
+                .as_ref()
+                .unwrap()
+                .text
+                .contains("already accepted")
+        );
+        press(&mut s, "e");
+        assert!(s.prompt.is_none());
+        assert!(
+            s.message
+                .as_ref()
+                .unwrap()
+                .text
+                .contains("already accepted")
+        );
+        assert_eq!(s.review.items[0], before);
+        let text = std::fs::read_to_string(s.review_path().unwrap()).unwrap();
+        assert!(text.contains("- [x] accepted fix"), "{text}");
+    }
+
+    #[test]
     fn pushing_back_replaces_the_done_item_with_an_open_one() {
         let f = Fixture::new();
         let mut s = reviewed(&f);

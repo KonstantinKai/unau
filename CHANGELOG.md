@@ -10,6 +10,10 @@
   cursor was, and when the answer got lost behind the editor's exit, unau
   gave up after two seconds. It now redraws without asking, after `o`, the
   comment editor and a command run in the foreground.
+- An accepted comment could still be switched between fix and question with
+  `q`, or edited with `e`, so the review file no longer recorded what was
+  actually asked for and taken. Both now say it is already accepted and
+  leave it as it is, the way `c` already did. Deleting it still works.
 
 ## 0.9.0 - 2026-11-26
 

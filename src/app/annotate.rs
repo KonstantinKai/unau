@@ -159,7 +159,7 @@ impl AppState {
     }
 
     pub fn edit(&mut self) -> Effect {
-        let Some(n) = self.note_or_explain() else {
+        let Some(n) = self.changeable_note() else {
             return Effect::None;
         };
         let item = &self.review.items[n];
@@ -196,7 +196,7 @@ impl AppState {
     }
 
     pub fn toggle_kind(&mut self) {
-        let Some(n) = self.note_or_explain() else {
+        let Some(n) = self.changeable_note() else {
             return;
         };
         let item = &mut self.review.items[n];
@@ -209,6 +209,18 @@ impl AppState {
             }
         };
         self.persist();
+    }
+
+    /// The note under the cursor, unless it is accepted: an accepted item is
+    /// the record of a fix that was taken, so its kind and text stay as they
+    /// were. Deleting it is still allowed.
+    fn changeable_note(&mut self) -> Option<usize> {
+        let n = self.note_or_explain()?;
+        if self.review.items[n].accepted {
+            self.error("already accepted: its lines are staged");
+            return None;
+        }
+        Some(n)
     }
 
     fn note_or_explain(&mut self) -> Option<usize> {
