@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Closing the editor could end unau on the spot, with "The cursor position
+  could not be read within a normal duration" left behind in the shell and
+  the session gone. Taking the screen back asked the terminal where its
+  cursor was, and when the answer got lost behind the editor's exit, unau
+  gave up after two seconds. It now redraws without asking, after `o`, the
+  comment editor and a command run in the foreground.
+
 ## 0.9.0 - 2026-11-26
 
 ### Added
